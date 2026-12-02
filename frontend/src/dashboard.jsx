@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { api, query } from './api.js';
 import { formatDateTime, monthDates, taipeiDate } from './dates.js';
-import { Badge, Feedback, PageTitle, Section, StateNotice, Table, kindLabels, taskStatuses, useAction, useData } from './ui.jsx';
+import { Badge, Feedback, PageTitle, Section, StateNotice, kindLabels, taskStatuses, useAction, useData } from './ui.jsx';
 
-const calendarCategories = { personnel: '人事', holiday: '假期', meeting: '會議' };
+const calendarCategories = { personnel: '人事', holiday: '假期', national: '國定假日及補假', meeting: '會議' };
 const flowStates = ['pending', 'in_progress', 'completed'];
 const stateTones = { pending: 'neutral', in_progress: 'blue', completed: 'green', canceled: 'neutral' };
 
@@ -90,7 +90,7 @@ export function Calendar({ revision, actions }) {
       {monthDates(year, monthNumber).map(date => {
         if (!date.startsWith(month)) return <span className="date-blank" key={date} />;
         const entries = onDay(date);
-        return <button key={date} type="button" className="date-cell" aria-pressed={date === selected}
+        return <button key={date} type="button" className={entries.some(event => event.category === 'national') ? 'date-cell national-date' : 'date-cell'} aria-pressed={date === selected}
           aria-current={date === today ? 'date' : undefined}
           aria-label={[date, ...entries.map(event => (calendarCategories[event.category] ?? '') + ' ' + event.title)].join('，')}
           onClick={() => setSelected(date)}>
@@ -109,6 +109,7 @@ export function Calendar({ revision, actions }) {
         <span>{event.title}{event.start_at && event.end_at ? '　' + formatDateTime(event.start_at) + '–' + formatDateTime(event.end_at) : ''}</span>
       </li>)}</ul> : <p>這天沒有事件。</p>}
     </div>
+    <a className="calendar-source" href="https://data.gov.tw/dataset/14718">2026–2027 假日資料 · 行政院人事行政總處</a>
     {actions}
   </Section>;
 }
@@ -118,12 +119,22 @@ function LeaveSummary({ revision }) {
   const hours = minutes => minutes == null ? '—' : (minutes / 60).toLocaleString('zh-TW') + ' 小時';
   return <Section title="請假種類與時數" action={<a href="#balances">查看明細</a>}>
     <StateNotice state={balances} empty="目前尚未設定個人假別。" />
-    {Boolean(balances.data?.length) && <Table name="我的請假時數" rows={balances.data} columns={[
-      { label: '假別', render: row => row.name },
-      { label: '剩餘可用', render: row => <strong>{row.requires_balance ? hours(row.remaining_minutes) : '無需額度'}</strong> },
-      { label: '已使用', render: row => hours(row.used_minutes) },
-      { label: '待審保留', render: row => hours(row.reserved_minutes) },
-    ]} />}
+    <div className="leave-charts">{(balances.data ?? []).map(row => {
+      const segments = [
+        ['remaining', '剩餘可用', row.remaining_minutes],
+        ['used', '已使用', row.used_minutes],
+        ['reserved', '待審保留', row.reserved_minutes],
+      ];
+      return <figure className="leave-chart" key={row.id}>
+        <figcaption><strong>{row.name}</strong><small>{row.requires_balance ? '額度 ' + hours(row.total_minutes) : '無需額度'}</small></figcaption>
+        {row.requires_balance && <div className="leave-track" aria-hidden="true">
+          {segments.map(([key, , value]) => <span key={key} className={key} style={{ flexGrow: Math.max(0, value ?? 0) }} />)}
+        </div>}
+        <div className="leave-key">{segments.map(([key, label, value]) => <span key={key}>
+          <i className={key} aria-hidden="true" />{label} {hours(value)}
+        </span>)}</div>
+      </figure>;
+    })}</div>
   </Section>;
 }
 

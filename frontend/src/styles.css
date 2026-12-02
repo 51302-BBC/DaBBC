@@ -230,3 +230,19 @@ tr:last-child td { border-bottom: 0; }
   .header-inner { flex-wrap: wrap; gap: .4rem; }
   .header-inner .profile { margin-inline-start: auto; }
 }
+
+.national { --event-color: #bc607e; }
+.date-cell.national-date { background-color: #fff0f4; }
+.date-cell.national-date:hover, .date-cell.national-date[aria-pressed=true] { background-color: #fbe0e9; }
+.calendar-source { display: block; margin: .5rem 1rem; font-size: .75rem; color: var(--muted); }
+.leave-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.leave-chart { margin: 0; padding: 1rem; }
+.leave-chart figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.leave-track { display: flex; overflow: hidden; height: .9rem; border-radius: 1rem; background: var(--line); margin: .6rem 0; }
+.leave-track span { flex-basis: 0; }
+.leave-key { display: flex; flex-wrap: wrap; gap: .3rem .85rem; font-size: .82rem; }
+.leave-key span { display: inline-flex; align-items: center; gap: .25rem; }
+.leave-key i { width: .65rem; height: .65rem; border-radius: 2px; }
+.leave-chart .remaining { background: var(--accent); }
+.leave-chart .used { background: #87b0c9; }
+.leave-chart .reserved { background: #db9c32; }

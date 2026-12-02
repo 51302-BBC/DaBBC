@@ -1,3 +1,4 @@
+import holidays from './taiwan-holidays.json';
 import { taipeiDate } from './dates.js';
 
 const today = taipeiDate();
@@ -47,6 +48,7 @@ const leaveHours = {
   4: [[72, 12, 0], [8, 4, 0]],
 };
 const events = [
+  ...Object.entries(holidays).map(([date, title]) => ({ date, title, category: 'national' })),
   { date: today, category: 'meeting', title: '月結進度會議' },
   { date: month + '-12', category: 'personnel', title: '江立禾 · 外出訪視' },
   { date: month + '-20', category: 'holiday', title: '事務所休業日（示例）' },
