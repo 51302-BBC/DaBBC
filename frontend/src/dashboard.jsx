@@ -89,20 +89,23 @@ export function Calendar({ revision, actions }) {
       {['一', '二', '三', '四', '五', '六', '日'].map(day => <span className="weekday" key={day}>{day}</span>)}
       {monthDates(year, monthNumber).map(date => {
         if (!date.startsWith(month)) return <span className="date-blank" key={date} />;
-        const categories = [...new Set(onDay(date).map(event => event.category))];
+        const entries = onDay(date);
         return <button key={date} type="button" className="date-cell" aria-pressed={date === selected}
           aria-current={date === today ? 'date' : undefined}
-          aria-label={date + (categories.length ? '，' + categories.map(category => calendarCategories[category] ?? category).join('、') : '')}
+          aria-label={[date, ...entries.map(event => (calendarCategories[event.category] ?? '') + ' ' + event.title)].join('，')}
           onClick={() => setSelected(date)}>
           <span>{Number(date.slice(-2))}</span>
-          <span className="markers" aria-hidden="true">{categories.map(category => <i className={'marker ' + category} key={category} />)}</span>
+          {entries.slice(0, 2).map((event, index) => <span key={event.id ?? index}
+            className={'day-event ' + event.category} title={event.title}>{event.title}</span>)}
+          {entries.length > 2 && <span className="day-more">另 {entries.length - 2} 件</span>}
         </button>;
       })}
     </div>
     <div className="event-detail" aria-live="polite">
       <h3>{Number(selected.slice(5, 7))} 月 {Number(selected.slice(-2))} 日</h3>
       {onDay(selected).length ? <ul>{onDay(selected).map((event, index) => <li key={event.id ?? index}>
-        <Badge tone={event.category === 'holiday' ? 'amber' : event.category === 'meeting' ? 'purple' : 'blue'}>{calendarCategories[event.category] ?? event.category}</Badge>
+        <i aria-hidden="true" className={'marker ' + event.category} />
+        <span>{calendarCategories[event.category] ?? event.category}</span>
         <span>{event.title}{event.start_at && event.end_at ? '　' + formatDateTime(event.start_at) + '–' + formatDateTime(event.end_at) : ''}</span>
       </li>)}</ul> : <p>這天沒有事件。</p>}
     </div>
